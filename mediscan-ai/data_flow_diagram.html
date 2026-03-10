@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mediscan-AI — Data Flow Diagram</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1a2236;
+            --border: #1e2d45;
+            --accent1: #3b82f6;
+            --accent2: #06b6d4;
+            --accent3: #8b5cf6;
+            --accent4: #10b981;
+            --accent5: #f59e0b;
+            --accent6: #ef4444;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --glow1: rgba(59, 130, 246, 0.25);
+            --glow3: rgba(139, 92, 246, 0.25);
+            --glow4: rgba(16, 185, 129, 0.20);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 40px 24px 80px;
+            line-height: 1.5;
+        }
+
+        /* ── Header ─────────────────────────────────────── */
+        .header {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent1), var(--accent3));
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 30%, var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ── Legend ─────────────────────────────────────── */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 48px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* ── DFD SVG wrapper ─────────────────────────────── */
+        .dfd-container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto 60px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 0 60px rgba(59, 130, 246, 0.06), 0 24px 80px rgba(0, 0, 0, 0.5);
+            overflow-x: auto;
+        }
+
+        .dfd-container h2 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        svg text {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ── Process Detail Cards ───────────────────────── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto 60px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .card-num {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .card ul {
+            list-style: none;
+        }
+
+        .card ul li {
+            font-size: 12.5px;
+            color: var(--muted);
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .card ul li::before {
+            content: '→';
+            color: var(--accent2);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ── Flow legend table ──────────────────────────── */
+        .flow-table-wrap {
+            max-width: 1100px;
+            margin: 0 auto 60px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .flow-table-wrap h2 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--surface2);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        td {
+            font-size: 13px;
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--surface2);
+        }
+
+        .badge-sev {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+        }
+
+        .badge-api {
+            background: rgba(59, 130, 246, .2);
+            color: #60a5fa;
+        }
+
+        .badge-db {
+            background: rgba(16, 185, 129, .2);
+            color: #34d399;
+        }
+
+        .badge-eng {
+            background: rgba(139, 92, 246, .2);
+            color: #a78bfa;
+        }
+
+        .badge-ocr {
+            background: rgba(6, 182, 212, .2);
+            color: #22d3ee;
+        }
+
+        .badge-ui {
+            background: rgba(245, 158, 11, .2);
+            color: #fbbf24;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        /* ── Entrance Animations ─────────────────────────── */
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            70% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes floatBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Header items */
+        .header .badge {
+            animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .header h1 {
+            animation: fadeSlideDown 0.65s 0.15s ease both;
+        }
+
+        .header p {
+            animation: fadeSlideDown 0.65s 0.28s ease both;
+        }
+
+        /* Legend items staggered */
+        .legend-item {
+            opacity: 0;
+            animation: fadeSlideUp 0.5s ease forwards;
+        }
+
+        .legend-item:nth-child(1) {
+            animation-delay: 0.35s;
+        }
+
+        .legend-item:nth-child(2) {
+            animation-delay: 0.42s;
+        }
+
+        .legend-item:nth-child(3) {
+            animation-delay: 0.49s;
+        }
+
+        .legend-item:nth-child(4) {
+            animation-delay: 0.56s;
+        }
+
+        .legend-item:nth-child(5) {
+            animation-delay: 0.63s;
+        }
+
+        .legend-item:nth-child(6) {
+            animation-delay: 0.70s;
+        }
+
+        /* DFD container */
+        .dfd-container {
+            animation: fadeIn 0.7s 0.4s ease both;
+        }
+
+        /* Process cards — scroll-reveal via JS, initial hidden state */
+        .card {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.5s ease, transform 0.5s ease, box-shadow .2s, border-color .2s;
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Card hover glow ring */
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(59, 130, 246, 0.3);
+        }
+
+        .card.visible:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Flow table row highlight animation */
+        @keyframes rowPulse {
+            0% {
+                background: transparent;
+            }
+
+            40% {
+                background: rgba(59, 130, 246, 0.08);
+            }
+
+            100% {
+                background: transparent;
+            }
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── HEADER ──────────────────────────────────────────────────────── -->
+    <div class="header">
+        <div class="badge">Level-1 DFD</div>
+        <h1>Mediscan-AI — Data Flow Diagram</h1>
+        <p>End-to-end flow of data across external entities, processes, and data stores within the MediScan AI system.
+        </p>
+    </div>
+
+    <!-- ── LEGEND ─────────────────────────────────────────────────────── -->
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#3b82f6;"></div>External Entity (User / Browser)
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#8b5cf6;"></div>Flask API Process
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#06b6d4;"></div>AI / OCR Engine
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#10b981;"></div>Data Store (SQLite)
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#f59e0b;"></div>Medicine Knowledge Base
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#ef4444;"></div>Error / Validation
+        </div>
+    </div>
+
+    <!-- ── MAIN DFD SVG ───────────────────────────────────────────────── -->
+    <div class="dfd-container">
+        <h2>📊 Level-1 Data Flow Diagram</h2>
+
+        <svg viewBox="0 0 1060 820" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Arrowheads -->
+                <marker id="arr-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />
+                </marker>
+                <marker id="arr-cyan" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#06b6d4" />
+                </marker>
+                <marker id="arr-purple" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#8b5cf6" />
+                </marker>
+                <marker id="arr-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+                </marker>
+                <marker id="arr-amber" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+                </marker>
+                <marker id="arr-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+                </marker>
+
+                <!-- Filters / glows -->
+                <filter id="glow-blue" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="6" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+                <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+                <filter id="glow-green" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+
+                <!-- Gradients -->
+                <linearGradient id="grad-user" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1e40af" />
+                    <stop offset="100%" stop-color="#3b82f6" />
+                </linearGradient>
+                <linearGradient id="grad-api" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4c1d95" />
+                    <stop offset="100%" stop-color="#8b5cf6" />
+                </linearGradient>
+                <linearGradient id="grad-engine" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0e7490" />
+                    <stop offset="100%" stop-color="#06b6d4" />
+                </linearGradient>
+                <linearGradient id="grad-db" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#064e3b" />
+                    <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+                <linearGradient id="grad-med" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#78350f" />
+                    <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
+            </defs>
+
+            <!-- ────────────────── BACKGROUND GRID ────────────────── -->
+            <rect width="1060" height="820" fill="#111827" rx="12" />
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e2d45" stroke-width="0.5" />
+            </pattern>
+            <rect width="1060" height="820" fill="url(#grid)" rx="12">
+                <animate attributeName="opacity" values="1;0.7;1" dur="8s" repeatCount="indefinite" />
+            </rect>
+
+            <!-- ════════════════════════════════════════════
+         NODES
+    ═══════════════════════════════════════════════ -->
+
+            <!-- ── E1: User / Browser (top-left) ── -->
+            <rect x="24" y="60" width="130" height="68" rx="10" fill="url(#grad-user)" stroke="#3b82f6"
+                stroke-width="1.5" filter="url(#glow-blue)">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" fill="freeze" />
+                <animate attributeName="stroke-opacity" values="1;0.4;1" dur="2.5s" repeatCount="indefinite" />
+            </rect>
+            <text x="89" y="85" text-anchor="middle" fill="#fff" font-size="11" font-weight="700"
+                letter-spacing=".5">USER /</text>
+            <text x="89" y="101" text-anchor="middle" fill="#fff" font-size="11" font-weight="700"
+                letter-spacing=".5">BROWSER</text>
+            <text x="89" y="118" text-anchor="middle" fill="#93c5fd" font-size="9">External Entity</text>
+
+            <!-- ── P1: Flask API Layer (center) ── -->
+            <rect x="400" y="200" width="260" height="80" rx="14" fill="url(#grad-api)" stroke="#8b5cf6"
+                stroke-width="2" filter="url(#glow-cyan)">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.1s" fill="freeze" />
+                <animate attributeName="stroke-opacity" values="1;0.35;1" dur="3s" begin="1s"
+                    repeatCount="indefinite" />
+            </rect>
+            <text x="530" y="233" text-anchor="middle" fill="#fff" font-size="13" font-weight="800"
+                letter-spacing=".5">P1 · FLASK API LAYER</text>
+            <text x="530" y="253" text-anchor="middle" fill="#c4b5fd" font-size="10">app.py — Route Dispatcher</text>
+            <text x="530" y="268" text-anchor="middle" fill="#a78bfa" font-size="9">/upload /analyze-prescription
+                /search-medicine /chat /history</text>
+
+            <!-- ── P2: Image Analysis Engine (top-center) ── -->
+            <rect x="600" y="50" width="200" height="76" rx="12" fill="url(#grad-engine)" stroke="#06b6d4"
+                stroke-width="1.5" filter="url(#glow-cyan)">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.2s" fill="freeze" />
+                <animate attributeName="stroke-opacity" values="1;0.35;1" dur="2.8s" begin="0.8s"
+                    repeatCount="indefinite" />
+            </rect>
+            <text x="700" y="75" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">P2 · IMAGE
+                ANALYSIS</text>
+            <text x="700" y="93" text-anchor="middle" fill="#a5f3fc" font-size="10">engine/model.py</text>
+            <text x="700" y="110" text-anchor="middle" fill="#67e8f9" font-size="9">Quality Check →
+                Classification</text>
+
+            <!-- ── P3: OCR Engine (right-mid) ── -->
+            <rect x="830" y="200" width="200" height="76" rx="12" fill="url(#grad-engine)" stroke="#06b6d4"
+                stroke-width="1.5" filter="url(#glow-cyan)">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.3s" fill="freeze" />
+                <animate attributeName="stroke-opacity" values="1;0.35;1" dur="3.2s" begin="1.2s"
+                    repeatCount="indefinite" />
+            </rect>
+            <text x="930" y="225" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">P3 · OCR
+                ENGINE</text>
+            <text x="930" y="243" text-anchor="middle" fill="#a5f3fc" font-size="10">engine/ocr_service.py</text>
+            <text x="930" y="260" text-anchor="middle" fill="#67e8f9" font-size="9">Tesseract + Preprocessing</text>
+
+            <!-- ── P4: Prescription Analyzer (bottom-right) ── -->
+            <rect x="680" y="380" width="200" height="76" rx="12" fill="url(#grad-api)" stroke="#8b5cf6"
+                stroke-width="1.5">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.35s" fill="freeze" />
+            </rect>
+            <text x="780" y="405" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">P4 ·
+                PRESCRIPTION</text>
+            <text x="780" y="421" text-anchor="middle" fill="#c4b5fd" font-size="10">ANALYZER</text>
+            <text x="780" y="441" text-anchor="middle" fill="#a78bfa" font-size="9">analyze_prescription()</text>
+
+            <!-- ── P5: Medicine Search (bottom-center) ── -->
+            <rect x="400" y="490" width="200" height="70" rx="12" fill="url(#grad-api)" stroke="#8b5cf6"
+                stroke-width="1.5">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.4s" fill="freeze" />
+            </rect>
+            <text x="500" y="515" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">P5 · MEDICINE</text>
+            <text x="500" y="531" text-anchor="middle" fill="#c4b5fd" font-size="10">SEARCH</text>
+            <text x="500" y="549" text-anchor="middle" fill="#a78bfa" font-size="9">search_medicine() /
+                check_interactions()</text>
+
+            <!-- ── P6: Chat / Reasoning (bottom-left) ── -->
+            <rect x="100" y="490" width="200" height="70" rx="12" fill="url(#grad-api)" stroke="#8b5cf6"
+                stroke-width="1.5">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.45s" fill="freeze" />
+            </rect>
+            <text x="200" y="515" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">P6 · CHAT
+                &amp;</text>
+            <text x="200" y="531" text-anchor="middle" fill="#c4b5fd" font-size="10">REASONING</text>
+            <text x="200" y="549" text-anchor="middle" fill="#a78bfa" font-size="9">engine.chat_with_reasoning()</text>
+
+            <!-- ── P7: Translation (left-center) ── -->
+            <rect x="24" y="310" width="180" height="70" rx="12" fill="url(#grad-api)" stroke="#8b5cf6"
+                stroke-width="1.5">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.5s" fill="freeze" />
+            </rect>
+            <text x="114" y="335" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">P7 ·
+                TRANSLATION</text>
+            <text x="114" y="353" text-anchor="middle" fill="#c4b5fd" font-size="10">/api/translate</text>
+            <text x="114" y="371" text-anchor="middle" fill="#a78bfa" font-size="9">English → Tamil (TAMIL_MAP)</text>
+
+            <!-- ── DS1: SQLite DB (right bottom) ── -->
+            <rect x="790" y="530" width="220" height="68" rx="8" fill="url(#grad-db)" stroke="#10b981"
+                stroke-width="1.5" filter="url(#glow-green)">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.55s" fill="freeze" />
+                <animate attributeName="stroke-opacity" values="1;0.4;1" dur="2s" begin="1s" repeatCount="indefinite" />
+            </rect>
+            <!-- DB symbol lines -->
+            <rect x="790" y="530" width="220" height="16" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1" />
+            <text x="900" y="556" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">DS1 · SQLite
+                Database</text>
+            <text x="900" y="574" text-anchor="middle" fill="#6ee7b7" font-size="10">Scan · CustomMedicine</text>
+            <text x="900" y="590" text-anchor="middle" fill="#6ee7b7" font-size="9">mediscan.db (SQLAlchemy ORM)</text>
+
+            <!-- ── DS2: Medicine Knowledge Base (bottom-center) ── -->
+            <rect x="300" y="680" width="460" height="68" rx="8" fill="url(#grad-med)" stroke="#f59e0b"
+                stroke-width="1.5">
+                <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.6s" fill="freeze" />
+                <animate attributeName="stroke-opacity" values="1;0.4;1" dur="2.5s" begin="1s"
+                    repeatCount="indefinite" />
+            </rect>
+            <rect x="300" y="680" width="460" height="16" rx="8" fill="#78350f" stroke="#f59e0b" stroke-width="1" />
+            <text x="530" y="706" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">DS2 · MEDICINE_DB +
+                INTERACTIONS</text>
+            <text x="530" y="724" text-anchor="middle" fill="#fde68a" font-size="10">~130 medicines · ~25 interaction
+                pairs</text>
+            <text x="530" y="740" text-anchor="middle" fill="#fbbf24" font-size="9">In-memory Python dict
+                (ocr_service.py)</text>
+
+            <!-- ── VALIDATION / ERROR (top-right corner overlay) ── -->
+            <rect x="24" y="180" width="140" height="60" rx="8" fill="#1c0a0a" stroke="#ef4444" stroke-width="1.5"
+                stroke-dasharray="6 3">
+                <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.2s" repeatCount="indefinite" />
+                <animate attributeName="stroke-opacity" values="1;0.4;1" dur="2s" repeatCount="indefinite" />
+            </rect>
+            <text x="94" y="203" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">VALIDATION</text>
+            <text x="94" y="220" text-anchor="middle" fill="#fca5a5" font-size="9.5">File type / size</text>
+            <text x="94" y="234" text-anchor="middle" fill="#fca5a5" font-size="9.5">OCR error guards</text>
+
+
+            <!-- ════════════════════════════════════════════
+         ARROWS / DATA FLOWS
+    ═══════════════════════════════════════════════ -->
+
+            <!-- User → API: Upload medical image (flowing dash) -->
+            <path d="M 154 94 Q 330 94 400 235" fill="none" stroke="#3b82f6" stroke-width="1.8"
+                marker-end="url(#arr-blue)" stroke-dasharray="6 3">
+                <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="0.8s" repeatCount="indefinite" />
+            </path>
+            <text x="278" y="130" text-anchor="middle" fill="#93c5fd" font-size="10"
+                transform="rotate(-20,278,130)">Medical Image Upload</text>
+
+            <!-- User → API: Prescription text -->
+            <path d="M 154 108 Q 280 180 400 245" fill="none" stroke="#3b82f6" stroke-width="1.8"
+                marker-end="url(#arr-blue)" stroke-dasharray="5 3">
+                <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="0.7s" repeatCount="indefinite" />
+            </path>
+            <text x="258" y="175" text-anchor="middle" fill="#93c5fd" font-size="10"
+                transform="rotate(-15,258,175)">Prescription Text</text>
+
+            <!-- User → P7: Request translation -->
+            <path d="M 89 128 L 89 310" fill="none" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arr-blue)" />
+            <text x="68" y="220" text-anchor="middle" fill="#93c5fd" font-size="10"
+                transform="rotate(-90,68,220)">Report Text</text>
+
+            <!-- P7 → User: Tamil translation result -->
+            <path d="M 114 380 Q 114 430 89 490" fill="none" stroke="#8b5cf6" stroke-width="1.8"
+                marker-end="url(#arr-purple)" />
+            <text x="80" y="437" text-anchor="middle" fill="#c4b5fd" font-size="10" transform="rotate(-90,80,437)">Tamil
+                Output</text>
+
+            <!-- API → P2: Image filepath -->
+            <path d="M 530 200 Q 600 133 600 124" fill="none" stroke="#8b5cf6" stroke-width="1.8"
+                marker-end="url(#arr-purple)" />
+            <text x="600" y="164" text-anchor="end" fill="#c4b5fd" font-size="10">filepath + scan_type</text>
+
+            <!-- P2 → API: Analysis result -->
+            <path d="M 660 124 Q 690 160 660 200" fill="none" stroke="#06b6d4" stroke-width="1.8"
+                marker-end="url(#arr-cyan)" />
+            <text x="692" y="163" text-anchor="start" fill="#67e8f9" font-size="10">findings + confidence</text>
+
+            <!-- API → P3: Prescription image filepath -->
+            <path d="M 660 240 L 830 240" fill="none" stroke="#8b5cf6" stroke-width="1.8" marker-end="url(#arr-purple)"
+                stroke-dasharray="8 4">
+                <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="0.9s" repeatCount="indefinite" />
+            </path>
+            <text x="745" y="232" text-anchor="middle" fill="#c4b5fd" font-size="10">Image filepath</text>
+
+            <!-- P3 → P4: Raw OCR text -->
+            <path d="M 930 276 Q 930 360 880 380" fill="none" stroke="#06b6d4" stroke-width="1.8"
+                marker-end="url(#arr-cyan)" />
+            <text x="935" y="330" text-anchor="start" fill="#67e8f9" font-size="10">Raw OCR text</text>
+
+            <!-- P4 → P5: Medicine list -->
+            <path d="M 680 418 Q 600 430 600 490" fill="none" stroke="#8b5cf6" stroke-width="1.8"
+                marker-end="url(#arr-purple)" />
+            <text x="620" y="458" text-anchor="middle" fill="#c4b5fd" font-size="10">Medicine names</text>
+
+            <!-- P5 → DS2: Lookup query -->
+            <path d="M 500 560 L 500 680" fill="none" stroke="#8b5cf6" stroke-width="1.8" marker-end="url(#arr-purple)"
+                stroke-dasharray="7 4">
+                <animate attributeName="stroke-dashoffset" from="0" to="-22" dur="0.85s" repeatCount="indefinite" />
+            </path>
+            <text x="515" y="623" text-anchor="start" fill="#c4b5fd" font-size="10">Lookup query</text>
+
+            <!-- DS2 → P5: Medicine data -->
+            <path d="M 480 680 L 480 560" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-amber)"
+                stroke-dasharray="7 4">
+                <animate attributeName="stroke-dashoffset" from="0" to="-22" dur="0.85s" repeatCount="indefinite" />
+            </path>
+            <text x="447" y="623" text-anchor="end" fill="#fbbf24" font-size="10">Medicine data</text>
+
+            <!-- DS2 → P4: Medicine info for analysis -->
+            <path d="M 680 714 Q 640 650 730 456" fill="none" stroke="#f59e0b" stroke-width="1.8"
+                marker-end="url(#arr-amber)" />
+            <text x="626" y="590" text-anchor="middle" fill="#fbbf24" font-size="10"
+                transform="rotate(-65,626,590)">MEDICINE_DB data</text>
+
+            <!-- P6 → DS2: Medicine query -->
+            <path d="M 200 560 Q 200 620 300 710" fill="none" stroke="#8b5cf6" stroke-width="1.8"
+                marker-end="url(#arr-purple)" />
+            <text x="190" y="640" text-anchor="end" fill="#c4b5fd" font-size="10"
+                transform="rotate(-50,190,640)">Medicine lookup</text>
+
+            <!-- API → DS1: Write scan record -->
+            <path d="M 640 260 Q 820 360 860 530" fill="none" stroke="#8b5cf6" stroke-width="1.8"
+                marker-end="url(#arr-purple)" stroke-dasharray="8 4">
+                <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1s" repeatCount="indefinite" />
+            </path>
+            <text x="785" y="410" text-anchor="middle" fill="#c4b5fd" font-size="10"
+                transform="rotate(-60,785,410)">Write scan record</text>
+
+            <!-- DS1 → API: History / stats -->
+            <path d="M 830 560 Q 780 420 660 270" fill="none" stroke="#10b981" stroke-width="1.8"
+                marker-end="url(#arr-green)" stroke-dasharray="8 4">
+                <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1s" repeatCount="indefinite" />
+            </path>
+            <text x="710" y="430" text-anchor="middle" fill="#6ee7b7" font-size="10" transform="rotate(55,710,430)">Scan
+                history / stats</text>
+
+            <!-- API → User: JSON Response -->
+            <path d="M 400 270 Q 250 300 154 120" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="8 3"
+                marker-end="url(#arr-purple)">
+                <animate attributeName="stroke-dashoffset" from="0" to="-22" dur="0.9s" repeatCount="indefinite" />
+            </path>
+            <text x="270" y="265" text-anchor="middle" fill="#c4b5fd" font-size="10" transform="rotate(15,270,265)">JSON
+                Response</text>
+
+            <!-- User → P6: Chat query -->
+            <path d="M 89 128 Q 100 400 100 490" fill="none" stroke="#3b82f6" stroke-width="1.8"
+                marker-end="url(#arr-blue)" stroke-dasharray="5 3">
+                <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="0.75s" repeatCount="indefinite" />
+            </path>
+            <text x="70" y="330" text-anchor="end" fill="#93c5fd" font-size="10" transform="rotate(-90,70,330)">Chat
+                Query</text>
+
+            <!-- P6 → API: Chat answer -->
+            <path d="M 300 525 L 400 250" fill="none" stroke="#06b6d4" stroke-width="1.8" marker-end="url(#arr-cyan)"
+                stroke-dasharray="4 3">
+                <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="0.7s" repeatCount="indefinite" />
+            </path>
+            <text x="370" y="390" text-anchor="middle" fill="#67e8f9" font-size="10"
+                transform="rotate(-60,370,390)">Chat Answer</text>
+
+            <!-- VALIDATION → User (error feedback) -->
+            <path d="M 94 180 L 94 140" fill="none" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arr-red)" />
+            <text x="112" y="160" text-anchor="start" fill="#f87171" font-size="9.5">400 / 413 Error</text>
+
+            <!-- API → Validation -->
+            <path d="M 400 218 L 164 210" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"
+                marker-end="url(#arr-red)" />
+            <text x="286" y="208" text-anchor="middle" fill="#f87171" font-size="9.5">Validate input</text>
+
+            <!-- ════ PROCESS NUMBER BADGES ════ -->
+            <circle cx="410" cy="200" r="12" fill="#8b5cf6" />
+            <text x="410" y="205" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">P1</text>
+
+            <circle cx="610" cy="50" r="12" fill="#06b6d4" />
+            <text x="610" y="55" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">P2</text>
+
+            <circle cx="840" cy="200" r="12" fill="#06b6d4" />
+            <text x="840" y="205" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">P3</text>
+
+            <circle cx="690" cy="380" r="12" fill="#8b5cf6" />
+            <text x="690" y="385" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">P4</text>
+
+            <circle cx="410" cy="490" r="12" fill="#8b5cf6" />
+            <text x="410" y="495" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">P5</text>
+
+            <circle cx="110" cy="490" r="12" fill="#8b5cf6" />
+            <text x="110" y="495" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">P6</text>
+
+            <circle cx="34" cy="310" r="12" fill="#8b5cf6" />
+            <text x="34" y="315" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">P7</text>
+        </svg>
+    </div>
+
+    <!-- ── PROCESS CARDS ───────────────────────────────────────────────── -->
+    <div style="max-width:1100px;margin:0 auto 20px;text-align:left">
+        <h2
+            style="font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #1e2d45;">
+            🔧 Process Descriptions
+        </h2>
+    </div>
+
+    <div class="cards-grid">
+
+        <div class="card" style="border-color: rgba(59,130,246,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(59,130,246,.2);">🖥️</div>
+                <div>
+                    <div class="card-title">User / Browser</div>
+                    <div class="card-num">External Entity</div>
+                </div>
+            </div>
+            <ul>
+                <li>Uploads medical images (PNG/JPG/BMP/TIFF/WEBP)</li>
+                <li>Submits prescription text or prescription images</li>
+                <li>Sends chat / reasoning queries</li>
+                <li>Requests Tamil translation of reports</li>
+                <li>Views scan history and statistics</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(139,92,246,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(139,92,246,.2);">⚙️</div>
+                <div>
+                    <div class="card-title">P1 · Flask API Layer</div>
+                    <div class="card-num">app.py — Central Dispatcher</div>
+                </div>
+            </div>
+            <ul>
+                <li>Validates file type and size (max 20 MB)</li>
+                <li>Routes requests to correct engine sub-process</li>
+                <li>Writes results to SQLite via SQLAlchemy ORM</li>
+                <li>Manages session, errors, and HTTP responses</li>
+                <li>Provides /api/history, /api/stats, /api/delete routes</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(6,182,212,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(6,182,212,.2);">🧠</div>
+                <div>
+                    <div class="card-title">P2 · Image Analysis Engine</div>
+                    <div class="card-num">engine/model.py</div>
+                </div>
+            </div>
+            <ul>
+                <li>Checks image quality (blur, contrast, brightness)</li>
+                <li>Classifies scan type: Chest X-Ray, Brain MRI, Bone X-Ray, Abdominal, Retinal</li>
+                <li>Generates structured findings with confidence score</li>
+                <li>Returns report text, severity, and recommendations</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(6,182,212,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(6,182,212,.2);">🔍</div>
+                <div>
+                    <div class="card-title">P3 · OCR Engine</div>
+                    <div class="card-num">engine/ocr_service.py</div>
+                </div>
+            </div>
+            <ul>
+                <li>Phase 1: 2× upscale + contrast/sharpness enhancement</li>
+                <li>Phase 2: CV2 preprocessing (CLAHE, deskew, adaptive threshold)</li>
+                <li>Runs Tesseract across multiple PSM / OEM modes</li>
+                <li>Selects best result via token-scoring heuristic</li>
+                <li>Filters medicine lines; strips doctor headers</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(139,92,246,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(139,92,246,.2);">💊</div>
+                <div>
+                    <div class="card-title">P4 · Prescription Analyzer</div>
+                    <div class="card-num">analyze_prescription()</div>
+                </div>
+            </div>
+            <ul>
+                <li>Tokenises raw text and applies fuzzy matching (bigram similarity)</li>
+                <li>Detects dosage timing codes: OD, BD, TDS, PRN, STAT …</li>
+                <li>Extracts dosage amounts (mg, mcg, mL, IU)</li>
+                <li>Returns medicine list with category, uses, warnings, alternatives</li>
+                <li>Triggers drug interaction checking (P5)</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(139,92,246,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(139,92,246,.2);">🔎</div>
+                <div>
+                    <div class="card-title">P5 · Medicine Search</div>
+                    <div class="card-num">search_medicine() / check_interactions()</div>
+                </div>
+            </div>
+            <ul>
+                <li>Searches MEDICINE_DB + CustomMedicine by name or use-case</li>
+                <li>Returns up to 20 ranked matches</li>
+                <li>Checks interaction pairs across ≥2 medicines</li>
+                <li>Classifies interactions: CRITICAL / HIGH / MODERATE</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(139,92,246,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(139,92,246,.2);">💬</div>
+                <div>
+                    <div class="card-title">P6 · Chat &amp; Reasoning</div>
+                    <div class="card-num">engine.chat_with_reasoning()</div>
+                </div>
+            </div>
+            <ul>
+                <li>Accepts user query and optional analysis context</li>
+                <li>Applies rule-based contextual reasoning</li>
+                <li>Falls back to MEDICINE_DB name matching</li>
+                <li>Returns answer + reasoning chain array</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(139,92,246,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(139,92,246,.2);">🌐</div>
+                <div>
+                    <div class="card-title">P7 · Translation</div>
+                    <div class="card-num">/api/translate — TAMIL_MAP</div>
+                </div>
+            </div>
+            <ul>
+                <li>Receives English medical report text from browser</li>
+                <li>Applies regex-sorted TAMIL_MAP (~90 terms, longest-match-first)</li>
+                <li>Returns translated Tamil text with language tag</li>
+                <li>Falls back to "[Tamil Translation] …" prefix if no terms matched</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(16,185,129,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(16,185,129,.2);">🗄️</div>
+                <div>
+                    <div class="card-title">DS1 · SQLite Database</div>
+                    <div class="card-num">mediscan.db — SQLAlchemy ORM</div>
+                </div>
+            </div>
+            <ul>
+                <li><b>Scan</b> table: id, filename, scan_type, timestamp, result(JSON), confidence</li>
+                <li><b>CustomMedicine</b> table: name, category, uses, dosage, alternatives, warnings</li>
+                <li>All writes via db.session.add() + commit()</li>
+                <li>Reads via SQLAlchemy query API</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-color: rgba(245,158,11,.4);">
+            <div class="card-header">
+                <div class="card-icon" style="background:rgba(245,158,11,.2);">📚</div>
+                <div>
+                    <div class="card-title">DS2 · Medicine Knowledge Base</div>
+                    <div class="card-num">MEDICINE_DB + INTERACTIONS</div>
+                </div>
+            </div>
+            <ul>
+                <li>~130 medicines across 15+ therapeutic categories</li>
+                <li>Each entry: category, uses[], dosage, alternatives[], warnings[]</li>
+                <li>~25 curated interaction pairs with severity levels</li>
+                <li>In-memory dict — merged with CustomMedicine at runtime</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- ── DATA FLOWS TABLE ────────────────────────────────────────────── -->
+    <div class="flow-table-wrap">
+        <h2>📋 Data Flow Registry</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Flow Name</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Data Carried</th>
+                    <th>Layer</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>F01</td>
+                    <td>Medical Image Upload</td>
+                    <td>User Browser</td>
+                    <td>P1 Flask API</td>
+                    <td>Multipart image file, scan_type form field</td>
+                    <td><span class="badge-sev badge-ui">UI → API</span></td>
+                </tr>
+                <tr>
+                    <td>F02</td>
+                    <td>Prescription Text</td>
+                    <td>User Browser</td>
+                    <td>P1 Flask API</td>
+                    <td>JSON { text: "..." }</td>
+                    <td><span class="badge-sev badge-ui">UI → API</span></td>
+                </tr>
+                <tr>
+                    <td>F03</td>
+                    <td>Prescription Image Upload</td>
+                    <td>User Browser</td>
+                    <td>P1 Flask API</td>
+                    <td>Multipart image, saved to /uploads</td>
+                    <td><span class="badge-sev badge-ui">UI → API</span></td>
+                </tr>
+                <tr>
+                    <td>F04</td>
+                    <td>File Validation</td>
+                    <td>P1 Flask API</td>
+                    <td>Validation Guard</td>
+                    <td>Extension check, size ≤ 20MB</td>
+                    <td><span class="badge-sev badge-api">API</span></td>
+                </tr>
+                <tr>
+                    <td>F05</td>
+                    <td>Error Response</td>
+                    <td>Validation Guard</td>
+                    <td>User Browser</td>
+                    <td>JSON { error: "..." } with HTTP 400 / 413</td>
+                    <td><span class="badge-sev badge-api">API → UI</span></td>
+                </tr>
+                <tr>
+                    <td>F06</td>
+                    <td>Image Filepath</td>
+                    <td>P1 Flask API</td>
+                    <td>P2 Image Engine</td>
+                    <td>Absolute filesystem path + scan_type</td>
+                    <td><span class="badge-sev badge-eng">Engine</span></td>
+                </tr>
+                <tr>
+                    <td>F07</td>
+                    <td>Image Analysis Result</td>
+                    <td>P2 Image Engine</td>
+                    <td>P1 Flask API</td>
+                    <td>{ findings[], confidence, report, quality_info }</td>
+                    <td><span class="badge-sev badge-eng">Engine → API</span></td>
+                </tr>
+                <tr>
+                    <td>F08</td>
+                    <td>Image Filepath for OCR</td>
+                    <td>P1 Flask API</td>
+                    <td>P3 OCR Engine</td>
+                    <td>Filepath to saved prescription image</td>
+                    <td><span class="badge-sev badge-ocr">OCR</span></td>
+                </tr>
+                <tr>
+                    <td>F09</td>
+                    <td>Raw OCR Text</td>
+                    <td>P3 OCR Engine</td>
+                    <td>P4 Prescription Analyzer</td>
+                    <td>Extracted text string (best-scored Tesseract pass)</td>
+                    <td><span class="badge-sev badge-ocr">OCR → Engine</span></td>
+                </tr>
+                <tr>
+                    <td>F10</td>
+                    <td>Prescription Analysis Result</td>
+                    <td>P4 Prescription Analyzer</td>
+                    <td>P1 Flask API</td>
+                    <td>{ medicines[], interactions[], timings_detected, summary }</td>
+                    <td><span class="badge-sev badge-eng">Engine → API</span></td>
+                </tr>
+                <tr>
+                    <td>F11</td>
+                    <td>Medicine Name Lookup</td>
+                    <td>P4 / P5 / P6</td>
+                    <td>DS2 MEDICINE_DB</td>
+                    <td>String key lookup / fuzzy match</td>
+                    <td><span class="badge-sev badge-db">DB Query</span></td>
+                </tr>
+                <tr>
+                    <td>F12</td>
+                    <td>Medicine Record</td>
+                    <td>DS2 MEDICINE_DB</td>
+                    <td>P4 / P5 / P6</td>
+                    <td>{ category, uses[], dosage, alternatives[], warnings[] }</td>
+                    <td><span class="badge-sev badge-db">DB → Engine</span></td>
+                </tr>
+                <tr>
+                    <td>F13</td>
+                    <td>Write Scan Record</td>
+                    <td>P1 Flask API</td>
+                    <td>DS1 SQLite</td>
+                    <td>Scan(filename, scan_type, result, confidence, timestamp)</td>
+                    <td><span class="badge-sev badge-db">DB Write</span></td>
+                </tr>
+                <tr>
+                    <td>F14</td>
+                    <td>Scan History / Stats</td>
+                    <td>DS1 SQLite</td>
+                    <td>P1 Flask API</td>
+                    <td>List[Scan.to_dict()] / aggregate stats</td>
+                    <td><span class="badge-sev badge-db">DB Read</span></td>
+                </tr>
+                <tr>
+                    <td>F15</td>
+                    <td>Chat Query + Context</td>
+                    <td>User Browser</td>
+                    <td>P1 → P6</td>
+                    <td>JSON { query, context }</td>
+                    <td><span class="badge-sev badge-ui">UI → API → Engine</span></td>
+                </tr>
+                <tr>
+                    <td>F16</td>
+                    <td>Chat Answer</td>
+                    <td>P6 Chat Engine</td>
+                    <td>P1 → User Browser</td>
+                    <td>{ answer, reasoning[] }</td>
+                    <td><span class="badge-sev badge-eng">Engine → UI</span></td>
+                </tr>
+                <tr>
+                    <td>F17</td>
+                    <td>Translation Request</td>
+                    <td>User Browser</td>
+                    <td>P7 Translation</td>
+                    <td>JSON { text: "English report..." }</td>
+                    <td><span class="badge-sev badge-ui">UI → API</span></td>
+                </tr>
+                <tr>
+                    <td>F18</td>
+                    <td>Tamil Translation</td>
+                    <td>P7 Translation</td>
+                    <td>User Browser</td>
+                    <td>{ translated: "...", language: "Tamil" }</td>
+                    <td><span class="badge-sev badge-api">API → UI</span></td>
+                </tr>
+                <tr>
+                    <td>F19</td>
+                    <td>Final JSON Response</td>
+                    <td>P1 Flask API</td>
+                    <td>User Browser</td>
+                    <td>{ status, analysis_type, data: { ... } }</td>
+                    <td><span class="badge-sev badge-api">API → UI</span></td>
+                </tr>
+                <tr>
+                    <td>F20</td>
+                    <td>Custom Medicine Query</td>
+                    <td>P1 Flask API</td>
+                    <td>DS1 SQLite</td>
+                    <td>CustomMedicine.query.all() → merged into combined_db</td>
+                    <td><span class="badge-sev badge-db">DB Read</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>Mediscan-AI — Data Flow Diagram &nbsp;|&nbsp; Generated 2026 &nbsp;|&nbsp; Flask · SQLite · Tesseract OCR
+        · Python</footer>
+
+    <!-- ── Scroll-reveal for cards ── -->
+    <script>
+        const cards = document.querySelectorAll('.card');
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach((e, i) => {
+                if (e.isIntersecting) {
+                    // stagger each card by 80ms based on its index in the parent
+                    const idx = Array.from(e.target.parentElement.children).indexOf(e.target);
+                    setTimeout(() => e.target.classList.add('visible'), idx * 80);
+                    obs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        cards.forEach(c => obs.observe(c));
+    </script>
+
+</body>
+
+</html>

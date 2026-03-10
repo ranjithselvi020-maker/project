@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ER Diagram — Mediscan-AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0044cc;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .er-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0, 68, 204, 0.12);
+            padding: 32px;
+            overflow-x: auto;
+        }
+
+        svg text {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ── Page entrance animations ── */
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-22px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            animation: fadeSlideDown 0.6s ease both;
+        }
+
+        .subtitle {
+            animation: fadeSlideDown 0.6s 0.15s ease both;
+        }
+
+        .er-wrapper {
+            animation: fadeIn 0.7s 0.25s ease both;
+        }
+
+        /* ── Hover lift on the wrapper ── */
+        .er-wrapper {
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .er-wrapper:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 56px rgba(0, 68, 204, 0.18);
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🗄️ Entity-Relationship Diagram</h1>
+    <p class="subtitle">Mediscan-AI — Database Design</p>
+
+    <div class="er-wrapper">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="100%"
+            style="min-width:700px;display:block;">
+
+            <!-- ── Background ── -->
+            <defs>
+                <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#f8fbff" />
+                    <stop offset="100%" style="stop-color:#eef4ff" />
+                </linearGradient>
+                <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+                    <feDropShadow dx="3" dy="4" stdDeviation="5" flood-color="#0000001a" />
+                </filter>
+            </defs>
+            <rect width="960" height="500" rx="14" fill="url(#bgGrad)" />
+
+            <!-- ══════ TITLE ══════ -->
+            <text x="480" y="36" text-anchor="middle" font-size="15" font-weight="700" fill="#003bb5"
+                letter-spacing="0.5">Mediscan-AI — Entity Relationship Diagram
+                <animate attributeName="opacity" from="0" to="1" dur="0.8s" fill="freeze" />
+            </text>
+
+            <!-- ══════════════════════════════════════
+       TABLE: scan  (left) — slides in from left
+  ══════════════════════════════════════ -->
+            <g filter="url(#shadow)">
+                <animateTransform attributeName="transform" type="translate" from="-60 0" to="0 0" dur="0.65s"
+                    fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+                <animate attributeName="opacity" from="0" to="1" dur="0.65s" fill="freeze" />
+
+                <!-- Card body with pulsing border -->
+                <rect x="50" y="60" width="330" height="340" rx="12" fill="#fff" stroke="#1a7fe8" stroke-width="2">
+                    <animate attributeName="stroke-opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite" />
+                </rect>
+                <!-- Header -->
+                <rect x="50" y="60" width="330" height="44" rx="12" fill="#1a7fe8" />
+                <rect x="50" y="90" width="330" height="14" fill="#1a7fe8" />
+                <!-- Header shimmer sweep -->
+                <rect x="30" y="60" width="80" height="44" fill="rgba(255,255,255,0.15)" opacity="0">
+                    <animate attributeName="x" from="30" to="400" dur="2.4s" repeatCount="indefinite" begin="0.8s" />
+                    <animate attributeName="opacity" values="0;0.7;0" dur="2.4s" repeatCount="indefinite"
+                        begin="0.8s" />
+                </rect>
+                <text x="215" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">📋 scan</text>
+                <text x="215" y="103" text-anchor="middle" font-size="9.5" fill="rgba(255,255,255,0.75)">SQLite Table ·
+                    Persisted</text>
+            </g>
+
+            <!-- PK Row -->
+            <rect x="50" y="104" width="330" height="34" fill="#e8f2ff" />
+            <text x="74" y="126" font-size="11" font-weight="700" fill="#c0392b">PK</text>
+            <text x="104" y="126" font-size="12" font-weight="600" fill="#111">id</text>
+            <text x="375" y="126" text-anchor="end" font-size="10.5" fill="#444">INTEGER · PRIMARY KEY ·
+                AUTOINCREMENT</text>
+
+            <!-- Separator -->
+            <line x1="50" y1="138" x2="380" y2="138" stroke="#dde8f8" stroke-width="1" />
+
+            <!-- Rows -->
+            <text x="74" y="160" font-size="11.5" fill="#111">filename</text>
+            <text x="375" y="160" text-anchor="end" font-size="10.5" fill="#555">VARCHAR(200) · NOT NULL</text>
+            <line x1="50" y1="170" x2="380" y2="170" stroke="#edf2fb" stroke-width="1" />
+
+            <text x="74" y="192" font-size="11.5" fill="#111">scan_type</text>
+            <text x="375" y="192" text-anchor="end" font-size="10.5" fill="#555">VARCHAR(100) · DEFAULT 'Medical
+                Image'</text>
+            <line x1="50" y1="202" x2="380" y2="202" stroke="#edf2fb" stroke-width="1" />
+
+            <text x="74" y="224" font-size="11.5" fill="#111">timestamp</text>
+            <text x="375" y="224" text-anchor="end" font-size="10.5" fill="#555">DATETIME · DEFAULT UTC_NOW</text>
+            <line x1="50" y1="234" x2="380" y2="234" stroke="#edf2fb" stroke-width="1" />
+
+            <text x="74" y="258" font-size="11.5" fill="#111">result</text>
+            <text x="375" y="250" text-anchor="end" font-size="10.5" fill="#555">JSON</text>
+            <text x="375" y="265" text-anchor="end" font-size="9.5" fill="#888">{ findings[], report, severity, raw_text
+                }</text>
+            <line x1="50" y1="274" x2="380" y2="274" stroke="#edf2fb" stroke-width="1" />
+
+            <text x="74" y="296" font-size="11.5" fill="#111">confidence</text>
+            <text x="375" y="296" text-anchor="end" font-size="10.5" fill="#555">FLOAT · NOT NULL</text>
+            <line x1="50" y1="306" x2="380" y2="306" stroke="#edf2fb" stroke-width="1" />
+
+            <!-- Computed note box with pulsing amber border -->
+            <rect x="62" y="315" width="306" height="72" rx="8" fill="#fffbea" stroke="#ffc107" stroke-width="1.2">
+                <animate attributeName="stroke-opacity" values="1;0.35;1" dur="2.5s" repeatCount="indefinite" />
+            </rect>
+            <text x="80" y="333" font-size="10" font-weight="700" fill="#e65100">⚡ Computed at runtime (not
+                stored):</text>
+            <text x="80" y="350" font-size="10" fill="#666">• scan_icon, condition, severity_color</text>
+            <text x="80" y="365" font-size="10" fill="#666">• recommendations[], quality_info{}</text>
+            <text x="80" y="380" font-size="10" fill="#666">• timings_detected, dosage_notes</text>
+
+
+            <!-- ══════════════════════════════════════
+       TABLE: custom_medicine  (right) — slides in from right
+  ══════════════════════════════════════ -->
+            <g filter="url(#shadow)">
+                <animateTransform attributeName="transform" type="translate" from="60 0" to="0 0" dur="0.65s"
+                    begin="0.15s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" />
+                <animate attributeName="opacity" from="0" to="1" dur="0.65s" begin="0.15s" fill="freeze" />
+
+                <rect x="580" y="60" width="330" height="272" rx="12" fill="#fff" stroke="#00a896" stroke-width="2">
+                    <animate attributeName="stroke-opacity" values="1;0.4;1" dur="3s" begin="1.5s"
+                        repeatCount="indefinite" />
+                </rect>
+                <!-- Header -->
+                <rect x="580" y="60" width="330" height="44" rx="12" fill="#00a896" />
+                <rect x="580" y="90" width="330" height="14" fill="#00a896" />
+                <!-- Header shimmer sweep -->
+                <rect x="560" y="60" width="80" height="44" fill="rgba(255,255,255,0.15)" opacity="0">
+                    <animate attributeName="x" from="560" to="930" dur="2.4s" repeatCount="indefinite" begin="1.2s" />
+                    <animate attributeName="opacity" values="0;0.7;0" dur="2.4s" repeatCount="indefinite"
+                        begin="1.2s" />
+                </rect>
+                <text x="745" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">💊
+                    custom_medicine</text>
+                <text x="745" y="103" text-anchor="middle" font-size="9.5" fill="rgba(255,255,255,0.75)">SQLite Table ·
+                    User-defined</text>
+            </g>
+
+            <!-- PK Row -->
+            <rect x="580" y="104" width="330" height="34" fill="#e4f8f5" />
+            <text x="604" y="126" font-size="11" font-weight="700" fill="#c0392b">PK</text>
+            <text x="634" y="126" font-size="12" font-weight="600" fill="#111">id</text>
+            <text x="905" y="126" text-anchor="end" font-size="10.5" fill="#444">INTEGER · PRIMARY KEY ·
+                AUTOINCREMENT</text>
+
+            <line x1="580" y1="138" x2="910" y2="138" stroke="#d0ede8" stroke-width="1" />
+
+            <text x="604" y="162" font-size="11.5" fill="#111">name</text>
+            <text x="905" y="162" text-anchor="end" font-size="10.5" fill="#555">VARCHAR(100) · UNIQUE · NOT NULL</text>
+            <line x1="580" y1="172" x2="910" y2="172" stroke="#e8f6f3" stroke-width="1" />
+
+            <text x="604" y="196" font-size="11.5" fill="#111">category</text>
+            <text x="905" y="196" text-anchor="end" font-size="10.5" fill="#555">VARCHAR(100)</text>
+            <line x1="580" y1="206" x2="910" y2="206" stroke="#e8f6f3" stroke-width="1" />
+
+            <text x="604" y="230" font-size="11.5" fill="#111">uses</text>
+            <text x="905" y="230" text-anchor="end" font-size="10.5" fill="#555">JSON [ ]</text>
+            <line x1="580" y1="240" x2="910" y2="240" stroke="#e8f6f3" stroke-width="1" />
+
+            <text x="604" y="264" font-size="11.5" fill="#111">dosage</text>
+            <text x="905" y="264" text-anchor="end" font-size="10.5" fill="#555">VARCHAR(255)</text>
+            <line x1="580" y1="274" x2="910" y2="274" stroke="#e8f6f3" stroke-width="1" />
+
+            <text x="604" y="298" font-size="11.5" fill="#111">alternatives · warnings</text>
+            <text x="905" y="298" text-anchor="end" font-size="10.5" fill="#555">JSON [ ]</text>
+
+
+            <!-- ══════════════════════════════════════
+       IN-MEMORY: MEDICINE_DB  (right-bottom)
+  ══════════════════════════════════════ -->
+            <!-- Marching-ants dashed border -->
+            <rect x="580" y="358" width="330" height="72" rx="10" fill="#eef4ff" stroke="#1a7fe8" stroke-width="1.5"
+                stroke-dasharray="6,4">
+                <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1s" repeatCount="indefinite" />
+            </rect>
+            <text x="745" y="380" text-anchor="middle" font-size="11" font-weight="700" fill="#0044cc">📚 MEDICINE_DB
+                (Python dict)</text>
+            <text x="745" y="397" text-anchor="middle" font-size="10" fill="#555">200+ built-in medicines — NOT
+                persisted</text>
+            <text x="745" y="413" text-anchor="middle" font-size="10" fill="#777">Merged at runtime: {**MEDICINE_DB,
+                **custom}</text>
+
+            <!-- ══════════════════════════════════════
+       RELATIONSHIP CONNECTOR
+  ══════════════════════════════════════ -->
+            <!-- Marching-ants relationship line with colour cycle -->
+            <line x1="380" y1="230" x2="580" y2="230" stroke="#1a7fe8" stroke-width="1.8" stroke-dasharray="8,5">
+                <animate attributeName="stroke-dashoffset" from="0" to="-26" dur="0.9s" repeatCount="indefinite" />
+                <animate attributeName="stroke" values="#1a7fe8;#00a896;#7a7a7a;#1a7fe8" dur="6s"
+                    repeatCount="indefinite" />
+            </line>
+
+            <!-- Label pill -->
+            <rect x="430" y="213" width="100" height="22" rx="11" fill="#fff" stroke="#bbb" stroke-width="1" />
+            <text x="480" y="228" text-anchor="middle" font-size="10" fill="#444" font-weight="600">app-level
+                join</text>
+
+            <!-- Crow-foot (many) on custom_medicine side -->
+            <line x1="572" y1="222" x2="580" y2="230" stroke="#7a7a7a" stroke-width="1.8" />
+            <line x1="572" y1="238" x2="580" y2="230" stroke="#7a7a7a" stroke-width="1.8" />
+
+            <!-- One mark on scan side -->
+            <line x1="387" y1="224" x2="387" y2="236" stroke="#7a7a7a" stroke-width="1.8" />
+            <line x1="393" y1="224" x2="393" y2="236" stroke="#7a7a7a" stroke-width="1.8" />
+
+            <!-- Vertical connector — marching ants -->
+            <line x1="745" y1="332" x2="745" y2="358" stroke="#1a7fe8" stroke-width="1.5" stroke-dasharray="5,4">
+                <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="0.8s" repeatCount="indefinite" />
+            </line>
+
+            <!-- ══════════════════════════════════════
+       LEGEND
+  ══════════════════════════════════════ -->
+            <rect x="50" y="425" width="860" height="56" rx="10" fill="#fff" stroke="#dde4ee" stroke-width="1.2">
+                <animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="0.5s" fill="freeze" />
+            </rect>
+
+            <!-- PK -->
+            <rect x="68" y="440" width="26" height="22" rx="4" fill="#e8f2ff" stroke="#1a7fe8" stroke-width="1" />
+            <text x="81" y="456" text-anchor="middle" font-size="10" font-weight="700" fill="#c0392b">PK</text>
+            <text x="100" y="456" font-size="10" fill="#333">Primary Key</text>
+
+            <!-- Dashed line -->
+            <line x1="220" y1="451" x2="260" y2="451" stroke="#7a7a7a" stroke-width="1.8" stroke-dasharray="6,4" />
+            <text x="272" y="456" font-size="10" fill="#333">App-level relationship (no FK in DB)</text>
+
+            <!-- Yellow box -->
+            <rect x="510" y="440" width="16" height="16" rx="3" fill="#fffbea" stroke="#ffc107" stroke-width="1.2" />
+            <text x="532" y="453" font-size="10" fill="#333">Computed at runtime</text>
+
+            <!-- Dashed box -->
+            <rect x="680" y="440" width="16" height="16" rx="3" fill="#eef4ff" stroke="#1a7fe8" stroke-width="1.2"
+                stroke-dasharray="4,3" />
+            <text x="702" y="453" font-size="10" fill="#333">In-memory only</text>
+
+            <!-- Card fill -->
+            <rect x="820" y="440" width="16" height="16" rx="3" fill="#fff" stroke="#1a7fe8" stroke-width="2" />
+            <text x="842" y="453" font-size="10" fill="#333">SQL Table</text>
+
+            <!-- Second legend row -->
+            <text x="68" y="472" font-size="9.5" fill="#888">
+                Note: Both tables live in mediscan.db (SQLite). MEDICINE_DB merges with custom_medicine at query time
+                inside analyze_prescription().
+            </text>
+
+        </svg>
+    </div>
+
+</body>
+
+</html>
